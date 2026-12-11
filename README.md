@@ -16,23 +16,6 @@ An end-to-end analyst workflow in Python: collect market data, store it in SQLit
 | Analyse | Return, volatility, Sharpe, drawdown, correlation, CAPM beta (OLS), VaR/CVaR, backtest, stress tests |
 | Report | Interactive Streamlit dashboard, five charts, a plain-English `report.md`, and CSV exports for BI tools |
 
-## Dashboard design
-
-Planned dashboard layout. **This is a design mockup built with simulated, illustrative data, not a screenshot of results.** Real screenshots will replace it once the report is built on live data.
-
-![Dashboard design mockup: KPI cards, growth, drawdown, correlation, beta and VaR backtest](docs/dashboard_mockup.png)
-
-What each visual is for:
-
-| Visual | Question it answers |
-|---|---|
-| KPI cards | What is the headline return, risk and worst loss? |
-| Growth of 100 | How did each asset grow over the period? |
-| Drawdown | How deep and how long were the losses? |
-| Correlation heatmap | Which assets diversify each other? |
-| CAPM beta | Which assets amplify or dampen market moves? |
-| VaR backtest | Do the risk estimates hold up out of sample? |
-
 ## Methods
 
 - **CAPM:** OLS regression of daily excess returns on SPY excess returns, giving beta, alpha and R².
@@ -78,6 +61,29 @@ The Streamlit app has sidebar controls (start date, assets, VaR confidence, back
 | Model check | Out-of-sample VaR backtest with the Kupiec verdict |
 | Assets | CAPM beta, Sharpe, risk vs return, metrics table (CSV download) |
 | Data & method | Data-quality log and method notes |
+
+![Overview tab: KPI cards and growth of 100 invested](docs/screenshots/1_overview.png)
+
+| Risk | Model check |
+|---|---|
+| ![Risk tab: drawdown and correlation](docs/screenshots/2_risk_drawdown_correlation.png) | ![Model check tab: out-of-sample VaR backtest](docs/screenshots/4_model_check.png) |
+
+| Risk (stress and VaR) | Assets |
+|---|---|
+| ![Risk tab: return distribution, VaR and stress scenarios](docs/screenshots/3_risk_stress_var.png) | ![Assets tab: CAPM beta and Sharpe ratio](docs/screenshots/5_assets_beta_sharpe.png) |
+
+![Assets tab: risk vs return and metrics table](docs/screenshots/6_assets_table.png)
+
+## Findings
+
+Snapshot from live data, 3 Jan 2018 to 11 Dec 2026, equal-weight portfolio, risk-free rate 4.24% (13-week T-bill). Figures change as data refreshes.
+
+- **Portfolio:** 17.0% annual return, 15.0% volatility, Sharpe 0.85, maximum drawdown -24.6%.
+- **Best and worst assets:** AAPL had the highest Sharpe ratio (0.95). TLT (long-term Treasuries) lost 0.7% a year with a -48.4% maximum drawdown.
+- **Market sensitivity:** AAPL and MSFT have betas of about 1.2. GLD (0.13) and TLT (-0.11) barely move with the market, so they diversify the equity holdings.
+- **Daily tail risk (99%):** on 1 day in 100 the portfolio is expected to lose at least 2.39% (historical) or 2.14% (normal model). The average loss on those days is 3.39%. The normal model understates the risk because returns have fat tails.
+- **Stress tests:** a 10% market fall would cost about 6.7% of the portfolio. If all correlations rose to 0.9, volatility would climb from about 15% to 21.4%.
+- **Backtest:** the out-of-sample 99% VaR was breached 31 times in 1,998 days, against about 20 expected (Kupiec p = 0.022, model rejected). Breaches cluster in early 2020 and again in 2022, when volatility jumped faster than a 250-day window could adapt. Kupiec counts breaches but ignores clustering, so a conditional-coverage test (Christoffersen) would be a natural next step.
 
 ## Using other BI tools
 
