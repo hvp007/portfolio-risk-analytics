@@ -16,6 +16,23 @@ An end-to-end analyst workflow in Python: collect market data, store it in SQLit
 | Analyse | Return, volatility, Sharpe, drawdown, correlation, CAPM beta (OLS), VaR/CVaR, backtest, stress tests |
 | Report | Five charts, a plain-English `report.md`, and CSVs for Power BI |
 
+## Dashboard design
+
+Planned Power BI layout. **This is a design mockup built with simulated, illustrative data, not a screenshot of results.** Real screenshots will replace it once the report is built on live data.
+
+![Dashboard design mockup: KPI cards, growth, drawdown, correlation, beta and VaR backtest](docs/dashboard_mockup.png)
+
+What each visual is for:
+
+| Visual | Question it answers |
+|---|---|
+| KPI cards | What is the headline return, risk and worst loss? |
+| Growth of 100 | How did each asset grow over the period? |
+| Drawdown | How deep and how long were the losses? |
+| Correlation heatmap | Which assets diversify each other? |
+| CAPM beta | Which assets amplify or dampen market moves? |
+| VaR backtest | Do the risk estimates hold up out of sample? |
+
 ## Methods
 
 - **CAPM:** OLS regression of daily excess returns on SPY excess returns, giving beta, alpha and R².
