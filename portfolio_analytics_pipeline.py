@@ -173,6 +173,9 @@ def load_to_sqlite(prices: pd.DataFrame, source: str, rf: float, rf_src: str, dq
     OUT.mkdir(exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.executescript(SCHEMA)
+    # Replace, not append: avoids mixing rows from an earlier run (e.g. demo vs live data)
+    con.execute("DELETE FROM fact_price")
+    con.execute("DELETE FROM fact_return")
 
     con.executemany("INSERT OR REPLACE INTO dim_asset VALUES (?,?,?)",
                     [(t, *ASSET_META[t]) for t in TICKERS])

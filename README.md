@@ -1,6 +1,6 @@
 # Portfolio Risk & Performance Analytics
 
-An end-to-end analyst workflow in Python: collect market data, store it in SQLite, clean and validate it, analyse return and risk, and publish results for Power BI.
+An end-to-end analyst workflow in Python: collect market data, store it in SQLite, clean and validate it, analyse return and risk, and present the results in an interactive Streamlit dashboard (with dashboard-ready CSVs for BI tools).
 
 **Business question:** How has an equal-weight portfolio of five assets (AAPL, MSFT, GLD, SPY, TLT) performed, how risky is it, and how reliable are the risk estimates?
 
@@ -14,11 +14,11 @@ An end-to-end analyst workflow in Python: collect market data, store it in SQLit
 | Store | SQLite database with `dim_asset`, `fact_price`, `fact_return`, a run log and a monthly-returns SQL view |
 | Clean | Duplicate, gap, non-positive price and outlier checks; every fix is written to a data-quality log |
 | Analyse | Return, volatility, Sharpe, drawdown, correlation, CAPM beta (OLS), VaR/CVaR, backtest, stress tests |
-| Report | Five charts, a plain-English `report.md`, and CSVs for Power BI |
+| Report | Interactive Streamlit dashboard, five charts, a plain-English `report.md`, and CSV exports for BI tools |
 
 ## Dashboard design
 
-Planned Power BI layout. **This is a design mockup built with simulated, illustrative data, not a screenshot of results.** Real screenshots will replace it once the report is built on live data.
+Planned dashboard layout. **This is a design mockup built with simulated, illustrative data, not a screenshot of results.** Real screenshots will replace it once the report is built on live data.
 
 ![Dashboard design mockup: KPI cards, growth, drawdown, correlation, beta and VaR backtest](docs/dashboard_mockup.png)
 
@@ -44,35 +44,50 @@ What each visual is for:
 
 | File | Purpose |
 |---|---|
+| `app.py` | Interactive Streamlit dashboard (Overview, Risk, Model check, Assets, Data & method) |
 | `Portfolio_Risk_Analytics.ipynb` | Step-by-step notebook with commentary |
 | `portfolio_analytics_pipeline.py` | The same pipeline as a single command-line script |
-| `outputs/` | Created on run: `portfolio.db`, `report.md`, `charts/`, `powerbi/` |
+| `requirements.txt` | Python dependencies |
+| `outputs/` | Created on run: `portfolio.db`, `report.md`, `charts/`, `powerbi/` (BI-ready CSVs) |
 
 ## Quick start
 
 ```bash
-pip install pandas numpy scipy statsmodels matplotlib seaborn yfinance requests beautifulsoup4 lxml tabulate jupyter
+pip install -r requirements.txt
+
+# Interactive dashboard
+streamlit run app.py
 
 # Notebook
 jupyter notebook Portfolio_Risk_Analytics.ipynb
 
-# Or the script
+# Or the command-line script
 python portfolio_analytics_pipeline.py --start 2018-01-01
 ```
 
-`--offline` (script) or `OFFLINE = True` (notebook) uses **simulated** prices so the pipeline can be tested without internet. Never report offline results as market findings.
+`--offline` (script), `OFFLINE = True` (notebook) or the **Demo mode** switch (dashboard) use **simulated** prices so the pipeline can be tested without internet. Never report demo results as market findings.
 
-## Power BI
+## Dashboard
 
-Import the CSVs in `outputs/powerbi/` (or connect to `portfolio.db` through an ODBC SQLite driver):
+The Streamlit app has sidebar controls (start date, assets, VaR confidence, backtest window) and five tabs:
+
+| Tab | Contents |
+|---|---|
+| Overview | KPI cards, growth of 100, monthly-return heatmap |
+| Risk | Drawdown, correlation, return distribution with VaR, stress scenarios |
+| Model check | Out-of-sample VaR backtest with the Kupiec verdict |
+| Assets | CAPM beta, Sharpe, risk vs return, metrics table (CSV download) |
+| Data & method | Data-quality log and method notes |
+
+## Using other BI tools
+
+The pipeline also exports tidy CSVs to `outputs/powerbi/` that load into Power BI, Tableau or Looker Studio (or connect to `portfolio.db` through an ODBC SQLite driver):
 
 - `dim_asset.csv` – asset class and role
 - `fact_price.csv`, `fact_return.csv`, `vw_monthly_returns.csv` – daily and monthly data
 - `asset_metrics.csv` – return, volatility, Sharpe, drawdown, beta, alpha
 - `portfolio_daily.csv` – portfolio return, cumulative growth, drawdown
 - `var_backtest_daily.csv` – daily return, rolling VaR and breach flag
-
-Suggested report pages: **Overview** (growth, KPIs), **Risk** (drawdown, VaR, correlation), **Model check** (backtest breaches), **Assets** (beta and Sharpe comparison).
 
 ## Limitations
 
