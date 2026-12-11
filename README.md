@@ -6,11 +6,7 @@ An end-to-end analyst workflow in Python: collect market data, store it in SQLit
 
 ## Workflow
 
-```
-Yahoo Finance API ─┐
-                   ├─► clean & validate ─► SQLite ─► analysis ─► charts + report + Power BI CSVs
-US Treasury (scrape)┘
-```
+![Pipeline diagram: collect, clean, store in SQLite, analyse, report](docs/workflow.svg)
 
 | Stage | What it does |
 |---|---|

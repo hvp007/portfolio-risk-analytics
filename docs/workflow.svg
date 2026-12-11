@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="900" height="360" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Portfolio Risk &amp; Performance Analytics: Pipeline</text>
+
+  <!-- sources -->
+  <rect x="30" y="70" width="150" height="56" rx="8" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="105" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="#0c4a6e">Yahoo Finance API</text>
+  <text x="105" y="112" text-anchor="middle" font-size="11" fill="#0c4a6e">daily prices (yfinance)</text>
+  <rect x="30" y="150" width="150" height="56" rx="8" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="105" y="174" text-anchor="middle" font-size="13" font-weight="bold" fill="#0c4a6e">US Treasury site</text>
+  <text x="105" y="192" text-anchor="middle" font-size="11" fill="#0c4a6e">risk-free rate (scraped)</text>
+
+  <!-- clean -->
+  <rect x="230" y="104" width="140" height="68" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="300" y="130" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">Clean &amp; validate</text>
+  <text x="300" y="148" text-anchor="middle" font-size="11" fill="#78350f">gaps, duplicates,</text>
+  <text x="300" y="162" text-anchor="middle" font-size="11" fill="#78350f">outliers, DQ log</text>
+
+  <!-- sqlite -->
+  <rect x="420" y="94" width="150" height="88" rx="8" fill="#dcfce7" stroke="#15803d"/>
+  <text x="495" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">SQLite database</text>
+  <text x="495" y="140" text-anchor="middle" font-size="11" fill="#14532d">dim_asset</text>
+  <text x="495" y="155" text-anchor="middle" font-size="11" fill="#14532d">fact_price, fact_return</text>
+  <text x="495" y="170" text-anchor="middle" font-size="11" fill="#14532d">run_log, monthly view</text>
+
+  <!-- analysis -->
+  <rect x="620" y="70" width="250" height="136" rx="8" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="745" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">Analysis (Python)</text>
+  <text x="745" y="116" text-anchor="middle" font-size="11" fill="#4c1d95">Returns, volatility, Sharpe, drawdown</text>
+  <text x="745" y="134" text-anchor="middle" font-size="11" fill="#4c1d95">CAPM beta (OLS regression)</text>
+  <text x="745" y="152" text-anchor="middle" font-size="11" fill="#4c1d95">VaR / CVaR at 99%</text>
+  <text x="745" y="170" text-anchor="middle" font-size="11" fill="#4c1d95">Out-of-sample backtest (Kupiec)</text>
+  <text x="745" y="188" text-anchor="middle" font-size="11" fill="#4c1d95">Stress tests</text>
+
+  <!-- outputs -->
+  <rect x="470" y="262" width="120" height="56" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+  <text x="530" y="286" text-anchor="middle" font-size="13" font-weight="bold" fill="#7f1d1d">Charts (PNG)</text>
+  <text x="530" y="304" text-anchor="middle" font-size="11" fill="#7f1d1d">5 visuals</text>
+  <rect x="620" y="262" width="120" height="56" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+  <text x="680" y="286" text-anchor="middle" font-size="13" font-weight="bold" fill="#7f1d1d">report.md</text>
+  <text x="680" y="304" text-anchor="middle" font-size="11" fill="#7f1d1d">plain-English findings</text>
+  <rect x="770" y="262" width="110" height="56" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+  <text x="825" y="286" text-anchor="middle" font-size="13" font-weight="bold" fill="#7f1d1d">Power BI CSVs</text>
+  <text x="825" y="304" text-anchor="middle" font-size="11" fill="#7f1d1d">dashboard inputs</text>
+
+  <!-- arrows -->
+  <path d="M180 98 L230 125" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M180 178 L230 152" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M370 138 L420 138" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M570 138 L620 138" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M700 206 L560 262" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M745 206 L680 262" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M790 206 L825 262" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+  <text x="105" y="62" text-anchor="middle" font-size="11" fill="#64748b">1. Collect</text>
+  <text x="300" y="96" text-anchor="middle" font-size="11" fill="#64748b">2. Clean</text>
+  <text x="495" y="86" text-anchor="middle" font-size="11" fill="#64748b">3. Store</text>
+  <text x="745" y="62" text-anchor="middle" font-size="11" fill="#64748b">4. Analyse</text>
+  <text x="680" y="342" text-anchor="middle" font-size="11" fill="#64748b">5. Report</text>
+</svg>
