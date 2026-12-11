@@ -117,13 +117,13 @@ with tab1:
     g = (prices[assets] / prices[assets].iloc[0] * 100).loc[r.index[0]:]
     fig = px.line(g, color_discrete_map=COLORS, title="Growth of 100 invested")
     fig.update_layout(legend_title_text="", yaxis_title="Value", xaxis_title="", hovermode="x unified")
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig)
 
     m = monthly[monthly["ticker"].isin(assets)].pivot(index="ticker", columns="month", values="monthly_return_pct")
     m = m.iloc[:, -24:]
     hm = px.imshow(m, color_continuous_scale="RdBu", color_continuous_midpoint=0, aspect="auto",
                    title="Monthly returns, last 24 months (%)", text_auto=".1f")
-    st.plotly_chart(hm, width="stretch")
+    st.plotly_chart(hm)
 
 # --------------------------------------------------------------------------- #
 # Risk
@@ -132,19 +132,19 @@ with tab2:
     c1, c2 = st.columns(2)
     f = go.Figure(go.Scatter(x=dd.index, y=dd * 100, fill="tozeroy", line=dict(color=RED), name="Drawdown"))
     f.update_layout(title="Portfolio drawdown (%)", yaxis_title="%", hovermode="x unified")
-    c1.plotly_chart(f, width="stretch")
+    c1.plotly_chart(f)
 
     corr = r.corr()
     h = px.imshow(corr, text_auto=".2f", color_continuous_scale="RdBu_r", zmin=-1, zmax=1,
                   title="Correlation of daily returns")
-    c2.plotly_chart(h, width="stretch")
+    c2.plotly_chart(h)
 
     c3, c4 = st.columns(2)
     hist = px.histogram(port * 100, nbins=80, title="Distribution of daily portfolio returns (%)")
     hist.add_vline(x=-vars_["VaR_historical"] * 100, line_color=RED, line_dash="dash",
                    annotation_text=f"VaR {alpha_pct:g}%")
     hist.update_layout(showlegend=False, xaxis_title="Daily return (%)")
-    c3.plotly_chart(hist, width="stretch")
+    c3.plotly_chart(hist)
 
     c4.subheader("Stress scenarios")
     c4.metric("Market falls 10%", f"{stress['market_shock_-10pct_loss']:.1%} portfolio loss",
@@ -180,7 +180,7 @@ with tab3:
     br = s[s["breach"]]
     f.add_trace(go.Scatter(x=br.index, y=br["ret"] * 100, mode="markers", marker=dict(color=RED, size=7), name="Breach"))
     f.update_layout(title="VaR backtest", yaxis_title="Daily return (%)", hovermode="x unified")
-    st.plotly_chart(f, width="stretch")
+    st.plotly_chart(f)
     st.caption("A p-value above 0.05 means the number of breaches is consistent with the chosen confidence level. "
                "Below 0.05, the model is mis-calibrated (too few or too many breaches).")
 
@@ -193,24 +193,24 @@ with tab4:
     bf = px.bar(b, orientation="h", title=f"CAPM beta vs {P.MARKET}", color=b.index, color_discrete_map=COLORS)
     bf.add_vline(x=1, line_dash="dash", line_color="grey")
     bf.update_layout(showlegend=False, xaxis_title="Beta (1 = moves with market)", yaxis_title="")
-    c1.plotly_chart(bf, width="stretch")
+    c1.plotly_chart(bf)
 
     sh = summary["sharpe"].sort_values()
     sf = px.bar(sh, orientation="h", title="Sharpe ratio", color=sh.index, color_discrete_map=COLORS)
     sf.update_layout(showlegend=False, yaxis_title="", xaxis_title="Sharpe")
-    c2.plotly_chart(sf, width="stretch")
+    c2.plotly_chart(sf)
 
     rv = px.scatter(summary.reset_index().rename(columns={"index": "ticker"}), x="annual_volatility", y="annual_return",
                     text="ticker", color="ticker", color_discrete_map=COLORS, title="Risk vs return")
     rv.update_traces(textposition="top center", marker_size=11)
     rv.update_layout(showlegend=False, xaxis_tickformat=".0%", yaxis_tickformat=".0%")
-    st.plotly_chart(rv, width="stretch")
+    st.plotly_chart(rv)
 
     table = summary.join(capm[["beta", "alpha_annual", "r_squared"]])
     st.dataframe(table.style.format({
         "annual_return": "{:.1%}", "annual_volatility": "{:.1%}", "sharpe": "{:.2f}", "max_drawdown": "{:.1%}",
         "skew": "{:.2f}", "excess_kurtosis": "{:.2f}", "beta": "{:.2f}", "alpha_annual": "{:.1%}", "r_squared": "{:.2f}",
-    }), width="stretch")
+    }))
     st.download_button("Download metrics (CSV)", table.to_csv().encode(), "asset_metrics.csv", "text/csv")
 
 # --------------------------------------------------------------------------- #

@@ -111,27 +111,48 @@ def simulate_prices(start: str, seed: int = 42) -> pd.DataFrame:
     return pd.DataFrame(100 * np.exp(np.cumsum(rets, axis=0)), index=idx, columns=TICKERS)
 
 
+def _treasury_scrape() -> tuple[float, str]:
+    """Scrape the latest 3-month Treasury yield from treasury.gov (HTML table)."""
+    import requests
+    from bs4 import BeautifulSoup
+
+    ym = datetime.today().strftime("%Y%m")
+    html = requests.get(TREASURY_URL.format(ym=ym), timeout=15,
+                        headers={"User-Agent": "Mozilla/5.0 (analytics-portfolio-project)"})
+    html.raise_for_status()
+    table = BeautifulSoup(html.text, "lxml").find("table")
+    header = [th.get_text(strip=True) for th in table.find_all("th")]
+    last_row = [td.get_text(strip=True) for td in table.find_all("tr")[-1].find_all("td")]
+    col = header.index("3 Mo")
+    return float(last_row[col]) / 100, f"US Treasury 3-month yield ({last_row[0]}), scraped"
+
+
+def _irx_from_api() -> tuple[float, str]:
+    """Fallback: 13-week T-bill yield (^IRX) from the same finance API used for prices."""
+    import yfinance as yf
+
+    px = yf.download("^IRX", period="10d", progress=False, auto_adjust=True)["Close"].dropna()
+    if isinstance(px, pd.DataFrame):
+        px = px.iloc[:, 0]
+    return float(px.iloc[-1]) / 100, f"13-week T-bill yield (^IRX, {px.index[-1]:%Y-%m-%d}) via finance API"
+
+
 def scrape_risk_free_rate() -> tuple[float, str]:
     """
-    Scrape the latest 3-month Treasury yield from treasury.gov (HTML table).
-    Returns (annual_rate_as_decimal, source_description). Falls back to a default.
+    Risk-free rate, in order of preference:
+    1) scrape the US Treasury website, 2) 13-week T-bill yield from the finance API,
+    3) a default assumption. Returns (annual_rate_as_decimal, source_description).
     """
-    try:
-        import requests
-        from bs4 import BeautifulSoup
-
-        ym = datetime.today().strftime("%Y%m")
-        html = requests.get(TREASURY_URL.format(ym=ym), timeout=15,
-                            headers={"User-Agent": "Mozilla/5.0 (analytics-portfolio-project)"})
-        html.raise_for_status()
-        table = BeautifulSoup(html.text, "lxml").find("table")
-        header = [th.get_text(strip=True) for th in table.find_all("th")]
-        last_row = [td.get_text(strip=True) for td in table.find_all("tr")[-1].find_all("td")]
-        col = header.index("3 Mo")
-        return float(last_row[col]) / 100, f"US Treasury 3-month yield ({last_row[0]}), scraped"
-    except Exception as exc:  # noqa: BLE001 - any failure -> fallback, but log it
-        log.warning("Risk-free scrape failed (%s). Using default %.2f%%.", exc, DEFAULT_RISK_FREE * 100)
-        return DEFAULT_RISK_FREE, "default assumption (scrape failed)"
+    for fetch in (_treasury_scrape, _irx_from_api):
+        try:
+            rate, src = fetch()
+            if 0 <= rate < 0.2:                      # sanity check: 0-20%
+                return rate, src
+            log.warning("Ignoring implausible risk-free rate %.4f from %s", rate, fetch.__name__)
+        except Exception as exc:  # noqa: BLE001 - any failure -> try next source, but log it
+            log.warning("%s failed (%s).", fetch.__name__, exc)
+    log.warning("Using default risk-free rate %.2f%%.", DEFAULT_RISK_FREE * 100)
+    return DEFAULT_RISK_FREE, "default assumption (live sources failed)"
 
 
 # --------------------------------------------------------------------------- #
