@@ -28,6 +28,7 @@ An end-to-end analyst workflow in Python: collect market data, store it in SQLit
 | File | Purpose |
 |---|---|
 | `app.py` | Interactive Streamlit dashboard (Overview, Risk, Model check, Assets, Data & method) |
+| `make_dashboard_image.py` | Renders the one-page dashboard image (`docs/dashboard.png`) from the database |
 | `Portfolio_Risk_Analytics.ipynb` | Step-by-step notebook with commentary |
 | `portfolio_analytics_pipeline.py` | The same pipeline as a single command-line script |
 | `requirements.txt` | Python dependencies |
@@ -61,6 +62,12 @@ The Streamlit app has sidebar controls (start date, assets, VaR confidence, back
 | Model check | Out-of-sample VaR backtest with the Kupiec verdict |
 | Assets | CAPM beta, Sharpe, risk vs return, metrics table (CSV download) |
 | Data & method | Data-quality log and method notes |
+
+One-page summary (generated from the database with `make_dashboard_image.py`):
+
+![One-page dashboard summary: KPIs, growth, drawdown, correlation, beta and VaR backtest](docs/dashboard.png)
+
+Screenshots of the interactive app:
 
 ![Overview tab: KPI cards and growth of 100 invested](docs/screenshots/1_overview.png)
 
